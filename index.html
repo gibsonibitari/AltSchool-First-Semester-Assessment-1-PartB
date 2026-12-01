@@ -4,22 +4,45 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AltSchool Assessment 1 - Part B</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 1rem auto; padding: 0 1rem; }
+    pre { background: #111; color: #9f9; padding: .75rem; white-space: pre-wrap; }
+  </style>
 </head>
 <body>
   <h1>AltSchool Assessment 1 - Part B</h1>
+  <main id="app"></main>
 
-  <ul>
-    <li><a href="problem1-deep-equal.js">Problem 1: Deep Equal</a></li>
-    <li><a href="problem2-object-diff.js">Problem 2: Object Diff</a></li>
-    <li><a href="problem3-deep-freeze.js">Problem 3: Deep Freeze</a></li>
-    <li><a href="problem4-private-counter-factory.js">Problem 4: Private Counter Factory</a></li>
-    <li><a href="problem5-schema-validator.js">Problem 5: Schema Validator</a></li>
-  </ul>
+  <script>
+    const problems = {
+      "Problem 1: Deep Equal": "problem1-deep-equal.js",
+      "Problem 2: Object Diff": "problem2-object-diff.js",
+      "Problem 3: Deep Freeze": "problem3-deep-freeze.js",
+      "Problem 4: Private Counter Factory": "problem4-private-counter-factory.js",
+      "Problem 5: Schema Validator": "problem5-schema-validator.js"
+    };
 
-  <script src="problem1-deep-equal.js"></script>
-  <script src="problem2-object-diff.js"></script>
-  <script src="problem3-deep-freeze.js"></script>
-  <script src="problem4-private-counter-factory.js"></script>
-  <script src="problem5-schema-validator.js"></script>
+    const show = v => typeof v === "object" ? JSON.stringify(v, null, 2) : String(v);
+
+    for (const [title, file] of Object.entries(problems)) {
+      const h2 = document.createElement("h2");
+      const btn = document.createElement("button");
+      const out = document.createElement("pre");
+      h2.textContent = title;
+      btn.textContent = "Run";
+
+      btn.onclick = async () => {
+        out.textContent = "";
+        const log = (...args) => out.textContent += args.map(show).join(" ") + "\n";
+        try {
+          new Function("console", await (await fetch(file)).text())({ log });
+        } catch (e) {
+          out.textContent = "Error: " + e.message;
+        }
+      };
+
+      document.getElementById("app").append(h2, btn, out);
+    }
+  </script>
 </body>
 </html>
